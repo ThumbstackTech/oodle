@@ -170,14 +170,14 @@ export default function StoryModal({ onClose }: { onClose: () => void }) {
                   </p>
                 ))}
               </div>
-              <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
-                <div>
-                  <p className="-rotate-3 font-display text-[44px] leading-none text-slate">{storyFull.signature}</p>
-                  <p className="mt-1 text-[13px] font-semibold text-ink/60">Founder, Oodle Learn · and Orai, chief playtester</p>
-                </div>
-                <span className="-rotate-2 rounded-full border-[2.5px] border-ink bg-sun px-5 py-2 text-[15px] font-semibold shadow-[0_4px_0_0_var(--color-ink)]">
-                  {storyFull.signoff}
-                </span>
+              {/* Sign-off: Olinda (left) · Orai (right) */}
+              <div className="mt-8 flex items-end justify-between gap-6">
+                {storyFull.signatures.map((sig, i) => (
+                  <div key={sig.name} className={i === 1 ? "text-right" : ""}>
+                    <p className={`font-display text-[clamp(34px,5vw,44px)] leading-none text-slate ${i === 1 ? "rotate-2" : "-rotate-3"}`}>{sig.name}</p>
+                    <p className="mt-1.5 text-[13px] font-semibold text-ink/60">{sig.role}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </article>

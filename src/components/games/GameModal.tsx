@@ -13,6 +13,10 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 
 export type GameTheme = { hex: string; bg: string; chip: string; pattern: string; cast: Shape[] };
 
+
+/** ₹899 — Indian-grouped rupee price. */
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
 /** Accent tiles per world (palette only). */
 const TILE: Record<GameDetail["world"], string[]> = {
   money: ["bg-sun text-ink", "bg-leaf text-ink", "bg-cream text-ink", "bg-forest text-cream"],
@@ -231,6 +235,15 @@ export default function GameModal({
                 <Image src="/brand/logo-light.svg" alt="" width={99} height={44} className="h-[clamp(34px,4vw,44px)] w-auto drop-shadow-[0_2px_4px_rgb(0_0_0/0.25)]" />
               </div>
               <p className="mt-3 text-[clamp(1rem,1.6vw,1.25rem)] font-semibold text-cream drop-shadow-[0_1px_2px_rgb(0_0_0/0.5)]">{game.tagline}</p>
+              {/* Price tag */}
+              <div className="mt-5 inline-flex -rotate-2 items-center gap-3 rounded-[14px] bg-cream py-2 pl-4 pr-3.5 text-ink shadow-[0_10px_24px_-12px_rgb(0_0_0/0.55)]">
+                <span className="font-display text-[clamp(1.9rem,3.4vw,2.5rem)] leading-none">{inr(game.price)}</span>
+                <span className="border-l border-ink/15 pl-3 text-[11px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink/60">
+                  MRP
+                  <br />
+                  incl. all taxes
+                </span>
+              </div>
             </div>
             {/* The box — client product shot */}
             <motion.div
@@ -381,7 +394,7 @@ export default function GameModal({
                   ))}
                 </ul>
                 {/* Cards / tokens close-ups */}
-                <div className={`mt-4 grid gap-3 ${images.components.length > 1 ? "grid-cols-2" : ""}`}>
+                {images.components.length > 0 && <div className={`mt-4 grid gap-3 ${images.components.length > 1 ? "grid-cols-2" : ""}`}>
                   {images.components.map((img) => (
                     <PhotoButton
                       key={img.src}
@@ -391,7 +404,7 @@ export default function GameModal({
                       className="aspect-[3/2]"
                     />
                   ))}
-                </div>
+                </div>}
               </section>
               <section className="lg:col-span-7">
                 <SectionTitle>{game.practiseTitle}</SectionTitle>
@@ -426,7 +439,11 @@ export default function GameModal({
 
         {/* Sticky buy bar */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-ink/[0.08] bg-cream px-6 py-4 shadow-[0_-10px_24px_-16px_rgb(30_34_45/0.3)] sm:px-10">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <div className="leading-none">
+              <p className="font-display text-[clamp(1.6rem,3vw,2rem)] leading-none text-ink">{inr(game.price)}</p>
+              <p className="mt-1 text-[11px] font-semibold text-ink/55">MRP · incl. of all taxes</p>
+            </div>
             <Button href={game.buyHref || "#"} disabled={!hasLink}>
               {game.buyLabel}
             </Button>

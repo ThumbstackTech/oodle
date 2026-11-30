@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sayings } from "@/content/site";
 import Oodle from "../ui/Oodle";
 import PatternBg from "../ui/PatternBg";
@@ -15,46 +15,32 @@ const CYCLE_MS = 2500;
 type Layer = { i: number; key: number; origin: { x: string; y: string } };
 
 /**
- * Hero — "World Remote".
- * The whole hero *is* a world. It advances every 3s (the progress bar in the active tab *is* the
- * timer), and the chunky tabs let you jump to any world. The new world wipes in from the tab that
- * triggered it (clip-path circle) and its whole cast pops up along the bottom.
- * Loops continuously. Hovering a tab (mouse) jumps straight to that world and holds it while the
- * pointer is on the remote; clicking/tapping a tab does the same on touch. Also pauses off-screen.
+ * Hero — the whole hero *is* a world. It changes world on its own every CYCLE_MS: the new world
+ * wipes in (clip-path circle) and its cast pops up along the bottom. No controls.
+ * Pauses while a cast member is being poked, when the hero is off-screen, and for reduced motion.
  */
 export default function HeroWorldRemote() {
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const keyRef = useRef(1);
   const inView = useInView(sectionRef, { amount: 0.3 });
 
   const [active, setActive] = useState(0);
   const [layers, setLayers] = useState<Layer[]>([{ i: 0, key: 0, origin: { x: "50%", y: "70%" } }]);
-  const [hovering, setHovering] = useState(false);
   // which cast member is being hovered / tapped (null = none)
   const [poked, setPoked] = useState<number | null>(null);
-  // Bumped on every world change so the timer bar restarts from zero.
-  const [tick, setTick] = useState(0);
+  const paused = poked !== null || !inView || !!reduce;
 
-  const paused = hovering || poked !== null || !inView || !!reduce;
-
-  const go = (i: number) => {
-    setPoked(null);
-    setTick((t) => t + 1);
-    if (i === active) return;
-    const tab = tabRefs.current[i];
-    const sec = sectionRef.current;
-    let origin = { x: "50%", y: "70%" };
-    if (tab && sec) {
-      const t = tab.getBoundingClientRect();
-      const s = sec.getBoundingClientRect();
-      origin = { x: `${t.left + t.width / 2 - s.left}px`, y: `${t.top + t.height / 2 - s.top}px` };
-    }
-    setActive(i);
-    setLayers((ls) => [...ls.slice(-1), { i, key: keyRef.current++, origin }]);
-  };
-  const next = () => go((active + 1) % WORLDS.length);
+  // Auto-advance to the next world; restarts whenever the world changes or the pause state flips.
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setTimeout(() => {
+      const i = (active + 1) % WORLDS.length;
+      setActive(i);
+      setLayers((ls) => [...ls.slice(-1), { i, key: keyRef.current++, origin: { x: "50%", y: "100%" } }]);
+    }, CYCLE_MS);
+    return () => window.clearTimeout(t);
+  }, [active, paused]);
 
   const w = WORLDS[active];
 
@@ -94,58 +80,8 @@ export default function HeroWorldRemote() {
         <HeroHeading tone="dark" size="lg" accent="text-sun" eyebrow={false} />
       </div>
 
-      {/* The remote */}
-      <motion.div
-        className="relative z-30 mx-auto mt-7 flex flex-wrap items-center justify-center gap-2 px-4 sm:mt-8"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1], delay: 0.6 }}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setHovering(true)}
-        onPointerLeave={() => setHovering(false)}
-      >
-        <div className="flex items-center gap-1 btn-soft rounded-full bg-cream p-1 [--btn-depth:5px] sm:gap-2 sm:p-1.5">
-        <div role="tablist" aria-label="Choose a world" className="flex gap-0.5 sm:gap-2">
-          {WORLDS.map((tw, i) => {
-            const on = i === active;
-            return (
-              <button
-                key={tw.id}
-                ref={(el) => {
-                  tabRefs.current[i] = el;
-                }}
-                role="tab"
-                aria-selected={on}
-                aria-label={tw.game}
-                onClick={() => go(i)}
-                onPointerEnter={(e) => e.pointerType === "mouse" && i !== active && go(i)}
-                className={`relative flex h-11 items-center gap-1.5 overflow-hidden rounded-full pl-1 pr-2.5 text-[12.5px] min-[400px]:pr-3 min-[400px]:text-[13px] font-bold transition-[background-color,color,transform] duration-200 active:scale-[0.97] sm:h-12 sm:gap-2 sm:pl-1.5 sm:pr-5 sm:text-[15px] ${
-                  on ? "bg-sun text-ink" : "text-ink/70 hover:bg-ink/[0.06]"
-                }`}
-              >
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-[1.5px] border-ink/20 sm:h-9 sm:w-9 ${tw.bg}`}>
-                  <Oodle world={tw.id} shape={tw.cast[0]} className="h-5 w-auto sm:h-6" sizes="36px" />
-                </span>
-                {tw.short}
-                {/* timer track + bar: when the bar fills, the next world comes in */}
-                <span aria-hidden className="absolute bottom-[5px] left-[42px] right-3 h-[3px] overflow-hidden rounded-full bg-ink/10 sm:left-[52px] sm:right-5 sm:h-[4px]">
-                  {on && (
-                    <span
-                      key={`${active}-${tick}`}
-                      className="remote-progress absolute inset-0 block rounded-full bg-ink"
-                      style={{ "--cycle": `${CYCLE_MS}ms`, animationPlayState: paused ? "paused" : "running" } as CSSProperties}
-                      onAnimationEnd={next}
-                    />
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        </div>
-      </motion.div>
-
       {/* World line */}
-      <div className="relative z-20 mt-5 px-6 text-center" aria-live="polite">
+      <div className="relative z-20 mt-7 px-6 text-center sm:mt-8" aria-live="polite">
         <AnimatePresence mode="wait">
           <motion.div
             key={w.id}
@@ -191,16 +127,23 @@ export default function HeroWorldRemote() {
         </AnimatePresence>
       </div>
 
-      {/* Soft hand-off into the cream section below instead of a hard edge:
-          a tall fade behind the cast melts the world colour into cream, and a short fade
-          over the cast's feet so they sink into the page rather than being sliced off. */}
+      {/* Soft hand-off into the cream section below: a tall, eased fade behind the cast melts the
+          world colour into cream, and a gentler one over the cast's feet so they sink into the page. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[clamp(56px,9svh,96px)] bg-[linear-gradient(to_bottom,transparent,color-mix(in_srgb,var(--color-cream)_20%,transparent)_60%,var(--color-cream))]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[clamp(160px,32svh,300px)]"
+        style={{
+          background:
+            "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-cream) 5%, transparent) 18%, color-mix(in srgb, var(--color-cream) 16%, transparent) 34%, color-mix(in srgb, var(--color-cream) 34%, transparent) 50%, color-mix(in srgb, var(--color-cream) 58%, transparent) 66%, color-mix(in srgb, var(--color-cream) 82%, transparent) 82%, var(--color-cream) 100%)",
+        }}
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-50 h-[clamp(14px,2.5svh,24px)] bg-linear-to-b from-transparent to-cream"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-50 h-[clamp(48px,9svh,88px)]"
+        style={{
+          background:
+            "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-cream) 22%, transparent) 40%, color-mix(in srgb, var(--color-cream) 62%, transparent) 72%, var(--color-cream) 100%)",
+        }}
       />
     </section>
   );

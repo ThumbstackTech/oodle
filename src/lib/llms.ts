@@ -37,7 +37,7 @@ export function llmsTxt(): string {
     "",
     "## Free resources (Freebie Factory)",
     "",
-    "Free printable activities; a quick registration (name, contact number, email) is required before downloading.",
+    "Free printable activities; a quick registration (name and email) is required before downloading.",
     "",
     ...freebies.items.map((f) => `- [${f.title}](${SITE_URL}/#freebies): ${f.blurb} (${f.tag})`),
     "",

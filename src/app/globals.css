@@ -218,19 +218,7 @@
   }
 }
 
-/* ---------- World Remote: timer bar + sticker outline ---------- */
-@keyframes remote-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.remote-progress {
-  transform-origin: left center;
-  animation: remote-progress var(--cycle, 2s) linear forwards;
-}
+/* ---------- Sticker outline ---------- */
 /* Cream die-cut outline so every Oodle reads on every world (even dark-on-dark). */
 .sticker {
   filter: drop-shadow(3px 0 0 var(--color-cream)) drop-shadow(-3px 0 0 var(--color-cream))

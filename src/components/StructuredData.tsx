@@ -56,10 +56,11 @@ export default function StructuredData() {
       manufacturer: { "@id": org },
       image: `${SITE_URL}/opengraph-image.png`,
       audience: { "@type": "PeopleAudience", suggestedMinAge: 4, suggestedMaxAge: 10 },
-      // Price & Amazon URL to be added when the client supplies them.
+      // MRP from the box; Amazon URL to be added when the client supplies it.
       offers: {
         "@type": "Offer",
         url: g.buyHref || `${SITE_URL}/#games`,
+        price: String(g.price),
         priceCurrency: "INR",
         availability: "https://schema.org/InStock",
         areaServed: { "@type": "Country", name: "India" },

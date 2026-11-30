@@ -99,28 +99,16 @@ function ColourMeInRow() {
   );
 }
 
-/**
- * Oodle-style Instagram mark: a chunky tomato camera whose lens is a smiling Oodle face,
- * with a little sun sparkle for the flash. Brand palette only.
- */
+/** Instagram glyph in a tomato badge. */
 function InstagramIcon({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden className={className}>
-      {/* soft drop */}
-      <rect x="2.5" y="3.5" width="27" height="27" rx="9" fill="#1e222d" opacity="0.14" />
-      {/* camera body */}
-      <rect x="2" y="2" width="27" height="27" rx="9" fill="#ea3d39" />
-      <rect x="5.2" y="5.2" width="20.6" height="20.6" rx="6.4" stroke="#e4e1cf" strokeWidth="2" />
-      {/* lens = Oodle face */}
-      <circle cx="15.5" cy="16" r="6.2" fill="#f2d439" />
-      <circle cx="13.4" cy="15.1" r="1.05" fill="#1e222d" />
-      <circle cx="17.6" cy="15.1" r="1.05" fill="#1e222d" />
-      <path d="M13.2 17.6q2.3 2.1 4.6 0" stroke="#1e222d" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="11.9" cy="17.4" r="0.9" fill="#ea3d39" opacity="0.45" />
-      <circle cx="19.1" cy="17.4" r="0.9" fill="#ea3d39" opacity="0.45" />
-      {/* flash sparkle */}
-      <path d="M22.4 7.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z" fill="#f2d439" />
-    </svg>
+    <span className={`grid place-items-center rounded-full bg-tomato text-cream ${className}`} aria-hidden>
+      <svg viewBox="0 0 24 24" fill="none" className="h-[56%] w-[56%]">
+        <rect x="3" y="3" width="18" height="18" rx="5.5" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" />
+      </svg>
+    </span>
   );
 }
 

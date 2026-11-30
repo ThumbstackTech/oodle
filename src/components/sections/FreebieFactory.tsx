@@ -161,7 +161,6 @@ function Field({
 function RegisterModal({ item, onClose }: { item: Item; onClose: () => void }) {
   const f = freebies.form;
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
@@ -185,7 +184,6 @@ function RegisterModal({ item, onClose }: { item: Item; onClose: () => void }) {
     if (sending) return;
     const next: Record<string, string> = {};
     if (name.trim().length < 2) next.name = "Please tell us your name.";
-    if (!/^\+?[\d\s-]{10,15}$/.test(phone.trim())) next.phone = "Please enter a valid contact number.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Please enter a valid email.";
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -195,7 +193,7 @@ function RegisterModal({ item, onClose }: { item: Item; onClose: () => void }) {
     await safeFetch("/api/freebies/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, phone, email, freebie: item.slug }),
+      body: JSON.stringify({ name, email, freebie: item.slug }),
     });
     setSending(false);
     try {
@@ -259,7 +257,6 @@ function RegisterModal({ item, onClose }: { item: Item; onClose: () => void }) {
 
               <div className="mt-6 space-y-4">
                 <Field id="fr-name" label={f.name} type="text" value={name} onChange={setName} error={errors.name} autoComplete="name" inputRef={firstRef} />
-                <Field id="fr-phone" label={f.phone} type="tel" value={phone} onChange={setPhone} error={errors.phone} autoComplete="tel" inputMode="tel" />
                 <Field id="fr-email" label={f.email} type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" inputMode="email" />
               </div>
 

@@ -9,14 +9,13 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as Record<string, unknown>;
     const name = clean(body.name, 80);
-    const phone = clean(body.phone, 20);
     const email = clean(body.email, 254).toLowerCase();
     const freebie = clean(body.freebie, 60);
-    if (name && phone && email && freebie) {
+    if (name && email && freebie) {
       await ensureSchema();
       await sql()`
         INSERT INTO freebie_registrations (name, phone, email, freebie)
-        VALUES (${name}, ${phone}, ${email}, ${freebie})
+        VALUES (${name}, '', ${email}, ${freebie})
         ON CONFLICT DO NOTHING`;
     }
   } catch (err) {
